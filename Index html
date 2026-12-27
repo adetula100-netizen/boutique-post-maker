@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Boutique Post Maker</title>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@500;800&family=Figtree:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#f6f7fb;--card:#fff;--ink:#1d1b4b;--line:#c9cbe0;--gold:#f2a900;color-scheme:light}
+@media(prefers-color-scheme:dark){:root{--bg:#121130;--card:#1d1b45;--ink:#f1f1fb;--line:#454378;color-scheme:dark}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Figtree,system-ui,sans-serif}
+.stripe{height:14px;background:repeating-linear-gradient(90deg,#f2a900 0 28px,#0b7a6e 28px 56px,#c2255c 56px 70px,#2b2a7c 70px 110px)}
+main{max-width:560px;margin:auto;padding:24px 16px}
+h1{font:800 2.2rem/1.1 'Bricolage Grotesque',system-ui,sans-serif;margin:0 0 8px}
+h2{font:500 1.2rem 'Bricolage Grotesque',system-ui,sans-serif;margin:28px 0 8px}
+label{display:block;font-weight:600;margin-top:14px}
+input,select{width:100%;padding:12px;margin-top:4px;font:inherit;color:inherit;background:var(--card);border:1px solid var(--line);border-radius:8px}
+button{font:600 1rem Figtree,system-ui,sans-serif;background:var(--gold);color:#1d1b4b;border:0;border-radius:8px;padding:10px 16px;cursor:pointer}
+#go{width:100%;margin-top:20px;padding:14px}
+.post{background:var(--card);border-left:4px solid var(--gold);padding:14px;margin-bottom:12px}
+.post p{margin:0 0 10px;white-space:pre-wrap}
+</style>
+</head>
+<body>
+<div class="stripe"></div>
+<main>
+<h1>Boutique Post Maker</h1>
+<p>Tell us about one item. Get captions, hooks and a video script to post.</p>
+<form id="f">
+<label>Boutique name<input id="shop" required></label>
+<label>Item<input id="item" required placeholder="Ankara blazer"></label>
+<label>Who is it for?<input id="who" required placeholder="working women"></label>
+<label>City<input id="city" placeholder="Lagos"></label>
+<label>Price (optional)<input id="price" placeholder="₦25,000"></label>
+<label>Tone<select id="tone"><option>Friendly</option><option>Classy</option><option>Playful</option></select></label>
+<button id="go">Create content</button>
+</form>
+<div id="out" aria-live="polite"></div>
+</main>
+<script>
+const $=id=>document.getElementById(id);
+$('f').onsubmit=e=>{
+  e.preventDefault();
+  const [shop,item,who,city,price,tone]=['shop','item','who','city','price','tone'].map(i=>$(i).value.trim());
+  const open={Friendly:'Hello, fashion family!',Classy:'Quietly elegant.',Playful:'Stop scrolling, bestie!'}[tone];
+  const cost=price?`\nPrice: ${price}`:'';
+  const tag=s=>'#'+s.replace(/[^\p{L}\p{N}]/gu,'');
+  const sets={
+    Captions:[
+      `${open} Meet our ${item}, picked for ${who}.${cost}\nSend us a DM to order from ${shop}.`,
+      `Where would you wear this ${item}? Tell us in the comments.\n${shop}${cost}`,
+      `One ${item}, many ways to style it. Save this post for your next outing.\nDM ${shop} for sizes.`],
+    'Video hooks':[
+      `For ${who} who never know what to wear`,
+      `3 ways to style one ${item}`,
+      `Watch this ${item} change the whole outfit`],
+    'Short video script':[
+      `0-3s: Show the ${item} up close. Say: “For ${who}, this one is for you.”\n3-10s: Try it on. Turn slowly and show the details.\n10-18s: Show two ways to style it.\n18-22s: Say: “DM ${shop} to order.”`],
+    Hashtags:[[shop,item,city&&city+'fashion',city&&city+'boutique','OOTD','StyleInspo'].filter(Boolean).map(tag).join(' ')]
+  };
+  $('out').textContent='';
+  for(const [title,list] of Object.entries(sets)){
+    const h=document.createElement('h2');h.textContent=title;$('out').append(h);
+    for(const text of list){
+      const d=document.createElement('div'),p=document.createElement('p'),b=document.createElement('button');
+      d.className='post';p.textContent=text;b.textContent='Copy';
+      b.onclick=()=>navigator.clipboard.writeText(text).then(()=>b.textContent='Copied',()=>b.textContent='Press and hold the text to copy');
+      d.append(p,b);$('out').append(d);
+    }
+  }
+  $('out').scrollIntoView();
+};
+</script>
+</body>
+</html>
